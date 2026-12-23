@@ -1,8 +1,8 @@
-import { CFG } from './config.js';
-import { backend } from './store.js';
-import { deriveKek, unwrapBytes, importRaw, encryptJSON, decryptJSON, b64 } from './crypto.js';
-import { treeSVG, stageOf, nextMilestone } from './tree.js';
-import * as V from './views.js';
+import { CFG } from './config.js?v=3';
+import { backend } from './store.js?v=3';
+import { deriveKek, unwrapBytes, importRaw, encryptJSON, decryptJSON, b64 } from './crypto.js?v=3';
+import { treeSVG, stageOf, nextMilestone } from './tree.js?v=3';
+import * as V from './views.js?v=3';
 
 const QUESTIONS = [
   'إيه أكتر حاجة حبيتها في يومك الأسبوع ده؟',
