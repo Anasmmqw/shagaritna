@@ -216,3 +216,63 @@ export function esc(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+const FLAGS = [
+  ['good', 'النقط الحلوة'],
+  ['defer', 'تأجيل نقطة للشهر الجاي'],
+  ['weekly', 'سؤال الأسبوع'],
+  ['seasons', 'المواسم'],
+  ['milestones', 'احتفال المراحل']
+];
+
+export function dashboard(ctx) {
+  const { state, cfg } = ctx;
+  const items = Object.values(state.items || {});
+  const active = items.find(i => i.status === 'active');
+  const queued = items
+    .filter(i => i.kind === 'problem' && i.status === 'queued')
+    .sort((a, b) => a.order - b.order);
+  const resolved = items
+    .filter(i => i.status === 'resolved')
+    .sort((a, b) => (b.resolvedAt || 0) - (a.resolvedAt || 0));
+  const turnName =
+    state.turn === null || state.turn === undefined ? 'محدش لسه' : state.turn === 0 ? 'أنس' : 'فاطمة';
+  const who = it => NAME[ctx.authorOf(it)] || 'مش معروف';
+
+  const row = (it, extra) => `
+    <div class="dash-row">
+      <div class="dash-row-top">
+        <span class="dash-who">${who(it)}</span>
+        <span class="dash-date">${fmtDate(it.resolvedAt || it.created)}</span>
+      </div>
+      <p class="dash-text">${esc(it.text)}</p>
+      ${it.note ? `<div class="dash-note">“${esc(it.note)}”</div>` : ''}
+      ${extra || ''}
+    </div>`;
+
+  return `
+  <div class="dash">
+    <div class="dash-head">
+      <h2>لوحة التحكم</h2>
+      <button class="icon-btn" data-act="close-sheet">قفل</button>
+    </div>
+    <div class="dash-stat"><span>الدور على</span><b>${turnName}</b></div>
+
+    <h3 class="dash-h">النقطة الشغالة</h3>
+    ${active ? row(active, `<div class="dash-meta">حلها: ${ctx.resolvedByOf(active) ? NAME[ctx.resolvedByOf(active)] : '—'}</div>`) : '<p class="dash-empty">مفيش</p>'}
+
+    <h3 class="dash-h">الطابور (${queued.length})</h3>
+    ${queued.length ? queued.map(it => row(it, it.deferredTo ? `<div class="dash-meta">مأجلة لشهر ${it.deferredTo}</div>` : '')).join('') : '<p class="dash-empty">مفيش</p>'}
+
+    <h3 class="dash-h">اللي اتحل (${resolved.length})</h3>
+    ${resolved.length ? resolved.map(it => row(it, `<div class="dash-meta">كتبها ${who(it)} · حلها ${ctx.resolvedByOf(it) ? NAME[ctx.resolvedByOf(it)] : '—'}</div>`)).join('') : '<p class="dash-empty">مفيش</p>'}
+
+    <h3 class="dash-h">المفاتيح</h3>
+    <div class="dash-flags">
+      ${FLAGS.map(([k, label]) => `
+        <button class="dash-flag ${cfg.features[k] ? 'on' : 'off'}" data-act="flag" data-flag="${k}">
+          <span>${label}</span><span class="sw">${cfg.features[k] ? 'شغال' : 'مقفول'}</span>
+        </button>`).join('')}
+    </div>
+  </div>`;
+}
