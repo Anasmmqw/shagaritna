@@ -341,3 +341,23 @@ button, input, textarea { font-family: inherit; font-size: inherit; color: inher
 @media (min-width: 480px) {
   .gate-title { font-size: 46px; }
 }
+
+/* ---------- dashboard (owner only, 30 taps) ---------- */
+.dash-sheet { max-height: 92vh; overflow-y: auto; }
+.dash-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.dash-head h2 { margin: 0; font-size: 19px; }
+.dash-stat { display: flex; justify-content: space-between; background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.dash-stat b { color: var(--ink); }
+.dash-h { font-size: 13px; color: var(--muted); margin: 18px 0 8px; font-weight: 500; }
+.dash-row { background: rgba(255,255,255,0.045); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; }
+.dash-row-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+.dash-who { color: var(--gold); }
+.dash-text { margin: 0; font-size: 14.5px; line-height: 1.55; }
+.dash-note { margin-top: 6px; font-size: 13px; color: #e6dcc4; border-inline-start: 2px solid var(--gold); padding-inline-start: 8px; }
+.dash-meta { margin-top: 6px; font-size: 11.5px; color: #7f8f87; }
+.dash-empty { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.dash-flags { display: flex; flex-direction: column; gap: 8px; }
+.dash-flag { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.045); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14px; cursor: pointer; }
+.dash-flag .sw { font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+.dash-flag.on .sw { background: rgba(143,214,164,0.18); color: #cfefd9; }
+.dash-flag.off .sw { background: rgba(255,255,255,0.07); color: var(--muted); }
