@@ -33,12 +33,12 @@ export function nextMilestone(growth) {
 
 export function treeSVG(growth, leaves, opts = {}) {
   const W = 360;
-  const H = 430;
-  const ground = 392;
   const g = Math.max(0, Math.min(growth, 24));
   const r = rng(20261223);
 
   const trunkH = 26 + Math.min(g, 20) * 13.5;
+  const H = Math.round(Math.max(236, trunkH + 168));
+  const ground = H - 36;
   const topY = ground - trunkH;
 
   const branches = [];
