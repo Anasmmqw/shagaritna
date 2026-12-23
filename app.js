@@ -92,6 +92,8 @@ async function unlock(code) {
       me = slot === 'a' ? 'anas' : 'fatma';
       rev = remote.rev;
       state = await decryptState(remote.fields);
+      state.t = remote.fields.t || 0;
+      rolloverDeferrals(state);
       return true;
     } catch (e) {
       /* try next slot */
@@ -109,6 +111,18 @@ async function decryptState(fields) {
 
 function freshState() {
   return { seq: 0, turn: null, items: {}, week: null, meta: { v: 1 } };
+}
+
+function currentMonthKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function rolloverDeferrals(st) {
+  const cur = currentMonthKey();
+  for (const it of Object.values(st.items)) {
+    if (it.deferredTo && it.deferredTo <= cur) delete it.deferredTo;
+  }
 }
 
 function normalize(st) {
@@ -221,6 +235,7 @@ async function resolveDrop(id, note) {
     it.status = 'resolved';
     it.resolvedAt = Date.now();
     it.note = (note || '').trim().slice(0, 300);
+    it.rl = myLane(); // resolver lane: opaque, only names are private
     if (privateBy && it.p) it.p2 = privateBy; // resolver identity, encrypted
     promote(st);
     return st;
@@ -298,7 +313,7 @@ async function buildCtx() {
     week: state.week,
     myTurn: state.turn === null || state.turn === undefined || state.turn === myLane(),
     authorOf: it => (authors.get(it.id) || {}).by || null,
-    resolvedByOf: it => (authors.get(it.id) || {}).resolvedBy || null
+    resolvedByOf: it => (authors.get(it.id) || {}).resolvedBy || (it.rl === 0 ? 'anas' : it.rl === 1 ? 'fatma' : null)
   };
 }
 
