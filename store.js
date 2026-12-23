@@ -72,12 +72,36 @@ async function httpPut(fields, rev) {
   return { ok: true, rev: String(j.rev || '') };
 }
 
+const MOCK = 'shag.mock.doc';
+
+function mockRead() {
+  try {
+    const raw = localStorage.getItem(MOCK);
+    if (!raw) return null;
+    const j = JSON.parse(raw);
+    return { fields: { w: j.w || '', d: j.d || '', v: j.v || 0, t: j.t || 0 }, rev: String(j.rev || '0') };
+  } catch (e) {
+    return null;
+  }
+}
+
+function mockWrite(fields, rev) {
+  const cur = mockRead();
+  const curRev = cur ? cur.rev : '0';
+  if (rev !== undefined && String(rev) !== curRev) return { ok: false, conflict: true };
+  const next = { ...fields, rev: String(Number(curRev) + 1) };
+  localStorage.setItem(MOCK, JSON.stringify(next));
+  return { ok: true, rev: next.rev };
+}
+
 export const backend = {
   kind: CFG.backend,
   async read() {
+    if (CFG.backend === 'mock') return mockRead();
     return CFG.backend === 'firestore' ? firestoreFetch() : httpFetch();
   },
   async write(fields, rev) {
+    if (CFG.backend === 'mock') return mockWrite(fields, rev);
     return CFG.backend === 'firestore' ? firestorePut(fields, rev) : httpPut(fields, rev);
   }
 };
