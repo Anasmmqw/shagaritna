@@ -1,8 +1,8 @@
-import { CFG } from './config.js?v=6';
-import { backend } from './store.js?v=6';
-import { deriveKek, unwrapBytes, importRaw, encryptJSON, decryptJSON, b64 } from './crypto.js?v=6';
-import { treeSVG, stageOf, nextMilestone } from './tree.js?v=6';
-import * as V from './views.js?v=6';
+import { CFG } from './config.js?v=7';
+import { backend } from './store.js?v=7';
+import { deriveKek, unwrapBytes, importRaw, encryptJSON, decryptJSON, b64 } from './crypto.js?v=7';
+import { treeSVG, stageOf, nextMilestone } from './tree.js?v=7';
+import * as V from './views.js?v=7';
 
 const QUESTIONS = [
   'إيه أكتر حاجة حبيتها في يومك الأسبوع ده؟',
@@ -283,16 +283,21 @@ async function buildCtx() {
 
   const authors = new Map();
   if (metaKey) {
+    const laneName = l => (l === 0 ? 'anas' : l === 1 ? 'fatma' : null);
     for (const it of items) {
-      const a = await openPrivate(it);
-      if (!a) continue;
+      let by = null;
       let resolvedBy = null;
+      const a = await openPrivate(it);
+      if (a) by = a.by || null;
       if (it.p2) {
         try {
           resolvedBy = (await decryptJSON(metaKey, it.p2)).resolvedBy || null;
         } catch (e) {}
       }
-      authors.set(it.id, { by: a.by || null, resolvedBy });
+      // lanes are public ordering ids; only the owner's key turns them into names
+      if (!by) by = laneName(it.lane);
+      if (!resolvedBy) resolvedBy = laneName(it.rl);
+      if (by || resolvedBy) authors.set(it.id, { by, resolvedBy });
     }
   }
 
@@ -314,7 +319,7 @@ async function buildCtx() {
     week: state.week,
     myTurn: state.turn === null || state.turn === undefined || state.turn === myLane(),
     authorOf: it => (authors.get(it.id) || {}).by || null,
-    resolvedByOf: it => (authors.get(it.id) || {}).resolvedBy || (it.rl === 0 ? 'anas' : it.rl === 1 ? 'fatma' : null)
+    resolvedByOf: it => (authors.get(it.id) || {}).resolvedBy || null
   };
 }
 
