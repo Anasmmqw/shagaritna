@@ -374,7 +374,7 @@ function ensureWeek() {
 
 /* ---------- sheets ---------- */
 
-function openCompose(kind) {
+async function openCompose(kind) {
   sheetHTML = V.sheet(`
     <h3 class="sheet-title">${kind === 'good' ? 'حاجة حلوة عملها' : 'نقطة جديدة'}</h3>
     <p class="sheet-sub">${kind === 'good' ? 'اكتب حاجة حلوة حصلت من الطرف التاني. هتسقي الشجرة على طول.' : 'اكتب اللي مضايقك في سطرين. القطرة تفضل مقفولة لحد ما تتحل.'}</p>
@@ -382,7 +382,7 @@ function openCompose(kind) {
       <textarea id="compose-text" maxlength="600" rows="4" placeholder="${kind === 'good' ? 'مثلاً: فضل يستحملني وأنا متوتر' : 'مثلاً: بحس إننا مش بنتكلم في اليوم غير عن الشغل'}" required></textarea>
       <button class="btn primary wide" type="submit">${kind === 'good' ? 'اروي الشجرة' : 'حطها في الطابور'}</button>
     </form>`);
-  render();
+  await render();
   const form = $('#compose-form');
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -399,7 +399,7 @@ function openCompose(kind) {
   });
 }
 
-function openResolve(id) {
+async function openResolve(id) {
   sheetHTML = V.sheet(`
     <h3 class="sheet-title">اتحلت خلاص؟</h3>
     <p class="sheet-sub">لو حابب، اكتب كلمة صغيرة توصل للطرف التاني مع الماية. مش شرط.</p>
@@ -408,7 +408,7 @@ function openResolve(id) {
       <button class="btn primary wide" type="submit">افتح القطرة واسقي الشجرة 💧</button>
       <button class="btn ghost wide" type="button" data-act="close-sheet">لسه</button>
     </form>`);
-  render();
+  await render();
   const form = $('#resolve-form');
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -458,11 +458,11 @@ document.addEventListener('click', async e => {
   }
   if (act === 'compose') {
     if (el.disabled) return;
-    openCompose(el.getAttribute('data-kind') || 'problem');
+    await openCompose(el.getAttribute('data-kind') || 'problem');
     return;
   }
   if (act === 'resolve') {
-    openResolve(el.getAttribute('data-id'));
+    await openResolve(el.getAttribute('data-id'));
     return;
   }
   if (act === 'defer') {
@@ -485,8 +485,8 @@ document.addEventListener('click', async e => {
 });
 
 document.addEventListener('submit', async e => {
+  e.preventDefault(); // never let a form navigate away, even if a handler failed
   if (e.target.id === 'week-form') {
-    e.preventDefault();
     const v = $('#week-input').value.trim();
     if (!v) return;
     await answerWeek(v);
