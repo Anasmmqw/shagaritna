@@ -77,7 +77,8 @@ export function home(ctx) {
          </div>`
       : `<div class="drop-card empty">
            <div class="drop-card-top"><span class="drop-dot"></span><span class="drop-label">مستنية</span></div>
-           <p class="drop-text muted">الشجرة مستنية نقطة من الطرف التاني. لما توصل، هتلاقيها هنا.</p>
+           <p class="drop-text muted">الشجرة مستنية نقطة من الطرف التاني. لو عندك حاجة، اكتبها وهتستنى دورها في الطابور.</p>
+           <div class="drop-actions"><button class="btn soft" data-act="compose" data-kind="problem">اكتب نقطة تستنى دورها</button></div>
          </div>`;
   }
 
@@ -113,7 +114,7 @@ export function home(ctx) {
     ${queueBlock}
     <div class="quick">
       ${ctx.cfg.features.good ? `<button class="btn soft" data-act="compose" data-kind="good">🌿 حاجة حلوة</button>` : ''}
-      ${!ctx.myTurn && !active ? `<button class="btn ghost" data-act="compose" data-kind="problem" disabled>الدور مش دورك دلوقتي</button>` : ''}
+      ${!ctx.myTurn ? `<button class="btn ghost" data-act="compose" data-kind="problem">💧 نقطة في الطابور</button>` : ''}
     </div>
   </main>
   ${nav(tab)}`;
