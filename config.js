@@ -1,5 +1,5 @@
 export const CFG = {
-  backend: 'firestore', // 'firestore' | 'http'
+  backend: 'mock', // 'firestore' | 'http' | 'mock'
   firebase: {
     projectId: '__PROJECT_ID__',
     apiKey: '__API_KEY__',
