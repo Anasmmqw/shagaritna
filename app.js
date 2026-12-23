@@ -1,8 +1,8 @@
-import { CFG } from './config.js?v=5';
-import { backend } from './store.js?v=5';
-import { deriveKek, unwrapBytes, importRaw, encryptJSON, decryptJSON, b64 } from './crypto.js?v=5';
-import { treeSVG, stageOf, nextMilestone } from './tree.js?v=5';
-import * as V from './views.js?v=5';
+import { CFG } from './config.js?v=6';
+import { backend } from './store.js?v=6';
+import { deriveKek, unwrapBytes, importRaw, encryptJSON, decryptJSON, b64 } from './crypto.js?v=6';
+import { treeSVG, stageOf, nextMilestone } from './tree.js?v=6';
+import * as V from './views.js?v=6';
 
 const QUESTIONS = [
   'إيه أكتر حاجة حبيتها في يومك الأسبوع ده؟',
@@ -297,7 +297,7 @@ async function buildCtx() {
   }
 
   return {
-    cfg: CFG,
+    cfg: { ...CFG, features: { ...CFG.features, ...(state.flags || {}) } },
     state,
     me,
     isOwner: !!metaKey,
@@ -327,6 +327,7 @@ async function render() {
     return;
   }
   const ctx = await buildCtx();
+  ctxCache = ctx;
   let html;
   if (tab === 'resolved') html = V.resolvedList(ctx);
   else if (tab === 'seasons') html = V.seasonsList(ctx);
@@ -442,9 +443,34 @@ function celebrateIfNeeded(before) {
 
 /* ---------- events ---------- */
 
+let taps = 0;
+let tapTimer = null;
+
+function countTap() {
+  taps++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => {
+    taps = 0;
+  }, 6000);
+  if (taps >= 30) {
+    taps = 0;
+    clearTimeout(tapTimer);
+    if (metaKey && state) {
+      sheetHTML = V.sheet(V.dashboard({ ...ctxCache, isOwner: true }), 'dash-sheet');
+      render();
+    }
+  }
+}
+
+let ctxCache = null;
+
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
-  if (!el) return;
+  if (!el) {
+    const onEmpty = !e.target.closest('button, input, textarea, a, .drop-card, .week-card, .nav, .sheet, .queue');
+    if (onEmpty) countTap();
+    return;
+  }
   const act = el.getAttribute('data-act');
   if (act === 'close-sheet') {
     if (e.target.closest('[data-stop]') && el.classList.contains('sheet-backdrop')) return;
@@ -472,6 +498,17 @@ document.addEventListener('click', async e => {
     await deferDrop(el.getAttribute('data-id'));
     busy = false;
     toast('أجّلناها للشهر الجاي 🤍');
+    return;
+  }
+  if (act === 'flag') {
+    const f = el.getAttribute('data-flag');
+    await mutate(st => {
+      st.flags = st.flags || {};
+      st.flags[f] = !(st.flags[f] === undefined ? CFG.features[f] : st.flags[f]);
+      return st;
+    });
+    sheetHTML = V.sheet(V.dashboard(await buildCtx()), 'dash-sheet');
+    await render();
     return;
   }
   if (act === 'logout') {
