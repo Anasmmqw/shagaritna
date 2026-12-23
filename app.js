@@ -164,6 +164,7 @@ async function mutate(fn) {
     if (!next) return false;
     const sealed = await encryptJSON(roomKey, next);
     const fields = {
+      w: remote ? remote.fields.w : '',
       d: JSON.stringify(sealed),
       v: (remote ? remote.fields.v : 0) + 1,
       t: Date.now()
