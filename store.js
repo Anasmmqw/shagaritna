@@ -2,7 +2,7 @@
 // JSON document with optimistic concurrency:
 //   firestore : Firebase Firestore REST (free Spark plan)
 //   http      : any tiny GET/PUT endpoint (Workers/Deno/...) with a rev field
-import { CFG } from './config.js';
+import { CFG } from './config.js?v=3';
 
 const doc = { w: '', d: '', v: 0, t: 0 };
 
