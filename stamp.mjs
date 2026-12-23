@@ -9,5 +9,6 @@ for (const f of files) {
 }
 let h = readFileSync('index.html', 'utf8');
 h = h.replace(/app\.js(\?v=[0-9]+)?/g, `app.js?v=${v}`);
+h = h.replace(/styles\.css(\?v=[0-9]+)?/g, `styles.css?v=${v}`);
 writeFileSync('index.html', h);
 console.log('stamped', v);
