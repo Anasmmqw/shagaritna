@@ -114,7 +114,7 @@ export function home(ctx) {
     ${queueBlock}
     <div class="quick">
       ${ctx.cfg.features.good ? `<button class="btn soft" data-act="compose" data-kind="good">🌿 حاجة حلوة</button>` : ''}
-      ${!ctx.myTurn ? `<button class="btn ghost" data-act="compose" data-kind="problem">💧 نقطة في الطابور</button>` : ''}
+      ${!ctx.myTurn && active ? `<button class="btn ghost" data-act="compose" data-kind="problem">💧 نقطة في الطابور</button>` : ''}
     </div>
   </main>
   ${nav(tab)}`;
